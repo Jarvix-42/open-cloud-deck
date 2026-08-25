@@ -449,7 +449,7 @@ Credentials, session tokens, secret values, authorization headers, private keys,
 
 ## Project status
 
-OpenCloudDeck is currently being designed.
+OpenCloudDeck is under active early development.
 
 The first development milestone will focus on:
 
@@ -460,7 +460,48 @@ The first development milestone will focus on:
 5. Displaying EC2 state and CloudWatch metrics.
 6. Executing one safe, audited EC2 operation.
 
+The first development slice now includes a FastAPI control plane, a React dashboard, a plugin
+registry, EC2 discovery, CloudWatch CPU metrics, and guarded EC2 start/stop/reboot actions.
+
 No production release is currently available.
+
+## Development
+
+Requirements:
+
+- Python 3.12+
+- [`uv`](https://docs.astral.sh/uv/)
+- Node.js 24+
+- npm 11+
+
+Install dependencies:
+
+```bash
+make install
+```
+
+Start the API and frontend in separate terminals:
+
+```bash
+make dev-api
+make dev-web
+```
+
+Open `http://localhost:5173`. The API documentation is available at
+`http://localhost:8000/docs`.
+
+OpenCloudDeck uses the standard AWS credential chain for local development. Copy `.env.example`
+to `.env` to select a region, profile, or assumable role. AWS mutations remain disabled unless
+`OCD_AWS_ALLOW_MUTATIONS=true` is explicitly configured.
+
+Alternatively, run the current stack with Docker:
+
+```bash
+docker compose up --build
+```
+
+See [Architecture](docs/architecture.md), [Plugin development](docs/plugins.md), and
+[Contributing](CONTRIBUTING.md) for more details.
 
 ## Contributing
 
@@ -491,9 +532,7 @@ Contribution guidelines and plugin development documentation will be added durin
 
 ## License
 
-OpenCloudDeck is intended to be released under the Apache License 2.0.
-
-A complete `LICENSE` file will be added before the first release.
+OpenCloudDeck is licensed under the [Apache License 2.0](LICENSE).
 
 ## Disclaimer
 
