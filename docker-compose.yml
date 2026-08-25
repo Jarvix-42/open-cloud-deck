@@ -1,0 +1,57 @@
+name: open-cloud-deck
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      OCD_ENVIRONMENT: development
+      OCD_CORS_ORIGINS: '["http://localhost:8080","http://localhost:5173"]'
+      OCD_AWS_REGION: ${OCD_AWS_REGION:-ap-south-1}
+      OCD_AWS_PROFILE: ${OCD_AWS_PROFILE:-}
+      OCD_AWS_ROLE_ARN: ${OCD_AWS_ROLE_ARN:-}
+      OCD_AWS_EXTERNAL_ID: ${OCD_AWS_EXTERNAL_ID:-}
+      OCD_AWS_ALLOW_MUTATIONS: ${OCD_AWS_ALLOW_MUTATIONS:-false}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+      AWS_SESSION_TOKEN: ${AWS_SESSION_TOKEN:-}
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  web:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+
+  postgres:
+    image: postgres:17-alpine
+    profiles: ["persistence"]
+    environment:
+      POSTGRES_DB: clouddeck
+      POSTGRES_USER: clouddeck
+      POSTGRES_PASSWORD: local-development-only
+    volumes:
+      - clouddeck-postgres:/var/lib/postgresql/data
+
+  redis:
+    image: redis:8-alpine
+    profiles: ["persistence"]
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - clouddeck-redis:/data
+
+volumes:
+  clouddeck-postgres:
+  clouddeck-redis:
+
